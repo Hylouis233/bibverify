@@ -7,8 +7,14 @@ from dataclasses import dataclass
 from typing import Any
 
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", re.IGNORECASE)
+# A bare ID must start a token. Otherwise a PubMed URL looks like a legacy
+# archive/number pair and a DOI suffix can look like a modern arXiv ID.
 ARXIV_PATTERN = re.compile(
-    r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)?(\d{4}\.\d{4,5}(?:v\d+)?|[a-z.-]+/\d{7}(?:v\d+)?)",
+    r"(?<![\w./=?#&-])"
+    r"(?:arxiv\s*:\s*"
+    r"|(?:https?://|(?<!:)//)?(?:[\w-]+\.)*arxiv\.org/(?:abs|pdf|html|e-print|src|format|ps)/"
+    r"|(?:https?://(?:dx\.)?doi\.org/)?10\.48550/arxiv\.)?"
+    r"(\d{4}\.\d{4,5}|[a-z][a-z-]*(?:\.[a-z]{2})?/\d{7})(?:v\d+)?(?!\w)",
     re.IGNORECASE,
 )
 
@@ -40,11 +46,8 @@ def canonicalize_pmcid(value: Any) -> str:
 
 
 def canonicalize_arxiv(value: Any) -> str:
-    text = _plain(value).replace(".pdf", "")
-    match = ARXIV_PATTERN.search(text)
-    if not match:
-        return ""
-    return re.sub(r"v\d+$", "", match.group(1), flags=re.IGNORECASE).lower()
+    match = ARXIV_PATTERN.search(str(value or ""))
+    return match.group(1).lower() if match else ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,10 +81,9 @@ def extract_identifiers(entry: dict[str, Any] | None) -> Identifiers:
     pmcid = canonicalize_pmcid(entry.get("pmcid"))
     arxiv = canonicalize_arxiv(entry.get("eprint"))
 
-    url = _plain(entry.get("url"))
-    note = _plain(entry.get("note"))
-    howpublished = _plain(entry.get("howpublished"))
-    haystack = " ".join((url, note, howpublished))
+    # Keep TeX group boundaries for arXiv, e.g. the URL and label in a hyperlink.
+    raw_text = " ".join(str(entry.get(field) or "") for field in ("url", "note", "howpublished"))
+    haystack = _plain(raw_text)
     if not doi:
         match = DOI_PATTERN.search(haystack)
         doi = canonicalize_doi(match.group(0)) if match else ""
@@ -91,7 +93,7 @@ def extract_identifiers(entry: dict[str, Any] | None) -> Identifiers:
     if not pmcid:
         pmcid = canonicalize_pmcid(haystack)
     if not arxiv:
-        arxiv = canonicalize_arxiv(haystack)
+        arxiv = canonicalize_arxiv(raw_text)
 
     archive_prefix = _plain(entry.get("archiveprefix", entry.get("archivePrefix"))).lower()
     if archive_prefix == "arxiv" and not arxiv:
