@@ -51,7 +51,8 @@ def homebrew_formula(assets: dict[str, Path], version: str) -> str:
   desc "Cross-platform BibTeX verification CLI and MCP server"
   homepage "{REPOSITORY}"
   version "{version}"
-  license "MIT"
+  # Custom MITNC-1.0 terms: {REPOSITORY}/blob/v{version}/LICENSE
+  license :cannot_represent
 
   on_macos do
     if Hardware::CPU.arm?
@@ -85,7 +86,7 @@ def scoop_manifest(assets: dict[str, Path], version: str) -> str:
         "version": version,
         "description": "Cross-platform BibTeX verification CLI and MCP server",
         "homepage": REPOSITORY,
-        "license": "MIT",
+        "license": f"{REPOSITORY}/blob/v{version}/LICENSE",
         "architecture": {
             "64bit": {
                 "url": f"{release_url(assets['windows-x64'], version)}#/bibverify.exe",
@@ -119,8 +120,8 @@ PublisherUrl: {REPOSITORY.rsplit("/", 1)[0]}
 PublisherSupportUrl: {REPOSITORY}/issues
 PackageName: Bibverify
 PackageUrl: {REPOSITORY}
-License: MIT
-LicenseUrl: {REPOSITORY}/blob/main/LICENSE
+License: MITNC-1.0
+LicenseUrl: {REPOSITORY}/blob/v{version}/LICENSE
 ShortDescription: Verify and repair BibTeX metadata across academic providers.
 Description: Cross-platform BibTeX verification for researchers and AI assistants, with a CLI, Python API, MCP server, and explainable multi-source matching.
 Moniker: bibverify

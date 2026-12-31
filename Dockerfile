@@ -14,7 +14,7 @@ FROM ${PYTHON_IMAGE}
 LABEL org.opencontainers.image.title="Bibverify" \
       org.opencontainers.image.description="Cross-platform BibTeX verification CLI and MCP server" \
       org.opencontainers.image.source="https://github.com/Hylouis233/bibverify" \
-      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.licenses="LicenseRef-MITNC-1.0" \
       io.modelcontextprotocol.server.name="io.github.Hylouis233/bibverify"
 
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \

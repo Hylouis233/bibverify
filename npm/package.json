@@ -2,7 +2,7 @@
   "name": "@hylouis233/bibverify",
   "version": "0.5.0",
   "description": "Cross-platform BibTeX verification CLI and MCP server",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "bin": {
     "bibverify": "bin/bibverify.js"

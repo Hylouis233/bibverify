@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://pypi.org/project/bibverify/"><img src="https://img.shields.io/pypi/v/bibverify.svg" alt="PyPI"></a>
   <a href="https://pypi.org/project/bibverify/"><img src="https://img.shields.io/pypi/pyversions/bibverify.svg" alt="Python versions"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-blue.svg" alt="MITNC-1.0 License"></a>
   <a href="https://github.com/Hylouis233/bibverify/actions/workflows/ci.yml"><img src="https://github.com/Hylouis233/bibverify/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -434,4 +434,4 @@ If Bibverify supports your research, please cite:
 
 ## License
 
-[MIT License](LICENSE)
+[MITNC-1.0 (MIT + NO CLAUDE License)](LICENSE) is a custom license with additional restrictions, not the standard MIT license. See `LICENSE` for the full terms. Earlier releases retain the license in their corresponding release tags.

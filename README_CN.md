@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://pypi.org/project/bibverify/"><img src="https://img.shields.io/pypi/v/bibverify.svg" alt="PyPI"></a>
   <a href="https://pypi.org/project/bibverify/"><img src="https://img.shields.io/pypi/pyversions/bibverify.svg" alt="Python versions"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-blue.svg" alt="MITNC-1.0 License"></a>
   <a href="https://github.com/Hylouis233/bibverify/actions/workflows/ci.yml"><img src="https://github.com/Hylouis233/bibverify/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -401,4 +401,4 @@ CI 会在 Windows、macOS、Linux 和 Python 3.11–3.14 上运行测试，并�
 
 ## 许可证
 
-[MIT License](LICENSE)
+[MITNC-1.0（MIT + NO CLAUDE License）](LICENSE)，是包含特定限制的自定义许可证，并非标准 MIT 许可证。具体条款以 `LICENSE` 为准。早期版本仍适用其对应发行标签中的许可证。
