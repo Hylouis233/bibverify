@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import re
+from urllib.parse import urlsplit
 
 import bibtexparser
 from bibtexparser.bibdatabase import BibDatabase
@@ -317,13 +318,16 @@ class BibTeXMixin:
             year = published_elem.text.strip()[:4]
             entry["year"] = year
 
-        arxiv_id = None
         arxiv_id_elem = arxiv_entry.find("atom:id", namespace)
-        if arxiv_id_elem is not None:
-            arxiv_url = arxiv_id_elem.text.strip()
-            arxiv_id = arxiv_url.split("/")[-1]
-            entry["eprint"] = arxiv_id
-            entry["archiveprefix"] = "arXiv"
+        if arxiv_id_elem is not None and arxiv_id_elem.text:
+            # Atom IDs are abstract-page URLs. The full path after /abs/
+            # matters for pre-April-2007 IDs, e.g. hep-ex/0307015.
+            path = urlsplit(arxiv_id_elem.text.strip()).path
+            if path.startswith("/abs/"):
+                arxiv_id = path.removeprefix("/abs/")
+                if arxiv_id:
+                    entry["eprint"] = arxiv_id
+                    entry["archiveprefix"] = "arXiv"
 
         primary_category = arxiv_entry.find(
             "arxiv:primary_category", {"arxiv": "http://arxiv.org/schemas/atom"}
