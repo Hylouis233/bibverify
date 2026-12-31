@@ -109,6 +109,19 @@ def test_semantic_scholar_uses_match_endpoint_and_external_doi(checker, requests
     assert result.best.entry["pmid"] == "12345678"
 
 
+def test_semantic_scholar_uses_pmid_for_pubmed_url(checker, requests_mock):
+    route = requests_mock.get(
+        "https://api.semanticscholar.org/graph/v1/paper/PMID:12345678",
+        json=load_json("semantic_scholar", "match.json")["data"][0],
+    )
+    entry = original(url="https://pubmed.ncbi.nlm.nih.gov/12345678/")
+
+    result = checker.provider_registry["semantic_scholar"].lookup(entry["title"], entry)
+
+    assert route.called
+    assert result.status is QueryStatus.MATCHED
+
+
 def test_pubmed_uses_exact_pmid_without_title_search(checker, requests_mock):
     search = requests_mock.get(
         "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
@@ -165,6 +178,21 @@ def test_arxiv_uses_identifier_list_and_does_not_synthesize_doi(checker, request
     assert route.last_request.qs["id_list"] == ["2601.00001"]
     assert result.status is QueryStatus.MATCHED
     assert "doi" not in result.best.entry
+
+
+@pytest.mark.parametrize("path", ["abs", "pdf", "html", "e-print", "src", "format", "ps"])
+def test_arxiv_url_without_a_title_uses_exact_id_list(checker, requests_mock, path):
+    route = requests_mock.get(
+        "https://export.arxiv.org/api/query",
+        content=(FIXTURES / "arxiv" / "search.xml").read_bytes(),
+    )
+    entry = {"url": f"https://arxiv.org/{path}/2601.00001v1"}
+
+    result = checker.provider_registry["arxiv"].lookup("", entry)
+
+    assert route.called
+    assert route.last_request.qs["id_list"] == ["2601.00001"]
+    assert result.status is QueryStatus.MATCHED
 
 
 def test_biorxiv_title_only_query_is_skipped_without_network(checker, requests_mock):

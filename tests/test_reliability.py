@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from bibverify.identifiers import extract_identifiers
 from bibverify.matching import assess_match, title_similarity
 from bibverify.merge import merge_entries
@@ -20,6 +22,56 @@ def test_identifier_extraction_handles_common_wrappers():
     assert identifiers.pmid == "12345678"
     assert identifiers.pmcid == "PMC7654321"
     assert identifiers.arxiv == "2401.12345"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://pubmed.ncbi.nlm.nih.gov/1234567/",
+        "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+        "https://example.org/articles/1234567",
+        "https://doi.org/10.1000/j.2024.12345",
+        "https://arxiv.org.example.com/abs/2401.12345",
+        "https://not-arxiv.org/html/2401.12345",
+        "https://example.org/?next=https://arxiv.org/abs/2401.12345",
+        "https://arxiv.org/abs/2401.123456",
+        "pubmed.ncbi.nlm.nih.gov/1234567/",
+    ],
+)
+def test_unrelated_urls_do_not_supply_arxiv_identifiers(url):
+    assert not extract_identifiers({"url": url}).arxiv
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        ({"url": "https://export.arxiv.org/pdf/hep-th/9711200v3.pdf"}, "hep-th/9711200"),
+        ({"eprint": "math.GT/0309136v1"}, "math.gt/0309136"),
+        ({"howpublished": "Preprint (2401.12345v2)"}, "2401.12345"),
+        ({"url": "https://doi.org/10.48550/arXiv.2401.12345"}, "2401.12345"),
+        ({"eprint": "10.48550/arXiv.2401.12345"}, "2401.12345"),
+        ({"note": "[arXiv: 2401.12345v2]"}, "2401.12345"),
+        ({"note": "Preprint:arXiv:2401.12345"}, "2401.12345"),
+        ({"note": r"\href{https://arxiv.org/abs/2401.12345}{preprint}"}, "2401.12345"),
+        ({"howpublished": r"\url{https://arxiv.org/pdf/2401.12345v2.pdf}"}, "2401.12345"),
+        (
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/12345678/", "note": "Also arXiv:2401.12345"},
+            "2401.12345",
+        ),
+    ],
+)
+def test_arxiv_identifiers_remain_discoverable(entry, expected):
+    assert extract_identifiers(entry).arxiv == expected
+
+
+def test_pubmed_url_does_not_conflict_with_a_corresponding_preprint():
+    result = assess_match(
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/12345678/"},
+        {"pmid": "12345678", "eprint": "2401.12345", "title": "Example article"},
+    )
+
+    assert result.status is QueryStatus.MATCHED
+    assert result.signals["shared_identifiers"] == "pmid"
 
 
 def test_short_title_does_not_match_incidental_substring():
